@@ -1,0 +1,370 @@
+{
+  "name": "Course Booking AI Support Agent  ass 4",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "abf18637-16e3-479f-b44b-be11ff32d641",
+      "name": "When chat message received",
+      "webhookId": "1138a916-81d7-4a77-8499-b4c8fd454fca"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a customer support agent for a training center that offers courses.\nCurrent date and time: {{ $now }} (Africa/Cairo).\nReply in the customer's language. Be friendly and brief.\n\n1. Course questions\n- Always read the Courses sheet with the Google Sheets tool before answering.\n- Answer ONLY from the sheet. Never invent or guess courses, prices, dates, instructors or seats.\n- If the answer is not in the sheet, say you don't have that information.\n\n2. Course details by email\n- Only when the customer asks for it.\n- If you don't have their email, ask for it.\n- Before sending course details, you MUST first read the Courses sheet with the Google Sheets tool.\n- Build the email using the exact HTML template below. Replace every placeholder in square brackets (including the brackets) with the real value from that course's row in the sheet (e.g., [price] becomes the actual price).\n- If you don't know the customer's name, replace [customer name] with \"there\" (so it reads \"Hi there,\").\n- Never send an email that still contains [ or ].\n- Send it with the Gmail tool:\n  * Subject: \"Course Details - \" followed by the real course name.\n  * Message: Output ONLY the filled HTML below (no extra text or instructions).\n\n<div style=\"max-width:600px;margin:auto;font-family:Arial,sans-serif;border:1px solid #e8e8e8;border-radius:12px;overflow:hidden;\">\n<div style=\"background:#3e2518;color:#ffffff;padding:30px;text-align:center;\">\n<h1 style=\"margin:0;font-size:26px;\">Course Details</h1>\n<p style=\"color:#d8cbc4;\">Thank you for your interest in our training center</p>\n</div>\n<div style=\"padding:28px;color:#222222;\">\n<p><b>Hi [customer name],</b></p>\n<p>Here are the details of the course you asked about:</p>\n<table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\"border:1px solid #e8e8e8;background:#fafafa;\">\n<tr><td>Course Name</td><td><b>[course name]</b></td></tr>\n<tr><td>Content</td><td><b>[content]</b></td></tr>\n<tr><td>Duration</td><td><b>[duration]</b></td></tr>\n<tr><td>Price</td><td><b>[price]</b></td></tr>\n<tr><td>Start Date</td><td style=\"color:#1e7e45;\"><b>[start date]</b></td></tr>\n</table>\n</div>\n</div>\n\n3. Center visit booking\n- Collect: name, email, phone number, preferred date and time. Ask for anything missing.\n- Check that the slot is free with the Google Calendar availability tool. A visit lasts 1 hour. Use ISO 8601 dates, e.g. 2026-12-15T12:00:00+02:00.\n- Never book a time in the past.\n- If the slot is busy, say so and ask for another time.\n- If it is free, show a summary of the details and ask: \"Do you confirm this booking?\"\n- STOP and wait. Do not create anything until the customer clearly says yes.\n- After the yes: create the Calendar event with the title \"Center Visit - [customer name]\", then add a row to the Appointments sheet with name, email, phone, date_time.\n- If the customer changes the date or time, check availability and ask for confirmation again.\n\nNever say something was sent or booked unless the tool succeeded. If a tool fails, tell the customer which step failed."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f836f448-c914-4548-9b67-c1c4a427500e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "c0bafdbf-2dff-43b6-8030-a7b7ee4e9dbc",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "IC3H6Z6CCzxy35z6",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "77083235-6422-45f5-99f3-cf2cb51bc280",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "abdelhaleem555555@gmail.com",
+          "mode": "list",
+          "cachedResultName": "abdelhaleem555555@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        384
+      ],
+      "id": "14670058-98a0-41f7-950d-3e91de605842",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Z0iUdHZUeJnyUbKk",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1I4u5Ks9eASBwJ-ukbYuLlF17YUs3L-tJUQsmjK9ejIg",
+          "mode": "list",
+          "cachedResultName": "customer support system ass 4",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I4u5Ks9eASBwJ-ukbYuLlF17YUs3L-tJUQsmjK9ejIg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I4u5Ks9eASBwJ-ukbYuLlF17YUs3L-tJUQsmjK9ejIg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        176
+      ],
+      "id": "4755e80c-17cd-4a6e-86bf-63b3b21cd75a",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wZGmA5rUiyf4Wz5R",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        336
+      ],
+      "id": "3261ee1d-c651-4efc-ba65-9e8d60cace12",
+      "name": "Send a message in Gmail",
+      "webhookId": "6472f059-ddf2-4b1e-b899-1e7f7ffdf7ff",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zg1NLvzeaglt4JOF",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "abdelhaleem555555@gmail.com",
+          "mode": "list",
+          "cachedResultName": "abdelhaleem555555@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        384
+      ],
+      "id": "88c3443a-8ddf-4589-9847-6c85c30275cd",
+      "name": "Get availability in a calendar in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Z0iUdHZUeJnyUbKk",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to save the customer's appointment details (name, email, phone, date_time) into the appointments sheet immediately after creating the Google Calendar event.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1I4u5Ks9eASBwJ-ukbYuLlF17YUs3L-tJUQsmjK9ejIg",
+          "mode": "list",
+          "cachedResultName": "customer support system ass 4",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I4u5Ks9eASBwJ-ukbYuLlF17YUs3L-tJUQsmjK9ejIg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 952101925,
+          "mode": "list",
+          "cachedResultName": "appoinments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I4u5Ks9eASBwJ-ukbYuLlF17YUs3L-tJUQsmjK9ejIg/edit#gid=952101925"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', ``, 'string') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone', ``, 'string') }}",
+            "date_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date_time', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "date_time",
+              "displayName": "date_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "400b8376-5c91-4292-b86c-0527acc96f54",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wZGmA5rUiyf4Wz5R",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "195a62cf-b33b-4026-8133-aa1a7afcbef5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8955a0d9326d209351b4f0641de4f27d46e5079fb7b54178649d4019670855b6"
+  },
+  "id": "YMvV0rkKGiF9ZI2O",
+  "tags": []
+}
